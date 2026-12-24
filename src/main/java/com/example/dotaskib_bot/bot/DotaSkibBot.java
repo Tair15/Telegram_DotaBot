@@ -10,6 +10,7 @@ import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.meta.generics.TelegramClient;
+import org.telegram.telegrambots.meta.api.objects.message.Message;
 
 @Component
 @Slf4j
@@ -39,20 +40,28 @@ public class DotaSkibBot implements SpringLongPollingBot, LongPollingSingleThrea
         if (!update.hasMessage() || !update.getMessage().hasText()) {
             return;
         }
-        long chaId = (update.getMessage().getChatId());
-        String text = update.getMessage().getText();
 
-        String response = commandHandler.handle(text);
+        Message msg = update.getMessage();
+        long chatId = msg.getChatId();
+
+        IncomingMessage incomingMessage = new IncomingMessage(
+                chatId,
+                msg.getChat().getTitle(),
+                msg.getFrom().getId(),
+                msg.getText()
+        );
+
+        String response = commandHandler.handle(incomingMessage);
 
         SendMessage message = SendMessage.builder()
-                .chatId(chaId)
+                .chatId(chatId)
                 .text(response)
                 .build();
 
         try {
             telegramClient.execute(message);
         } catch (TelegramApiException e) {
-            log.error("Ne smog otpravit' brat sory {}", chaId, e);
+            log.error("Ne smog otpravit' brat sory {}", chatId, e);
         }
     }
 }
