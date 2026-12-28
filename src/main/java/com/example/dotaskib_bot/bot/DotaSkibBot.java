@@ -8,9 +8,9 @@ import org.telegram.telegrambots.longpolling.starter.SpringLongPollingBot;
 import org.telegram.telegrambots.longpolling.util.LongPollingSingleThreadUpdateConsumer;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.Update;
+import org.telegram.telegrambots.meta.api.objects.message.Message;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.meta.generics.TelegramClient;
-import org.telegram.telegrambots.meta.api.objects.message.Message;
 
 @Component
 @Slf4j
@@ -51,8 +51,13 @@ public class DotaSkibBot implements SpringLongPollingBot, LongPollingSingleThrea
                 msg.getText()
         );
 
-        String response = commandHandler.handle(incomingMessage);
-
+        String response;
+        try {
+            response = commandHandler.handle(incomingMessage);
+        }catch (Exception e){
+            log.error("Ошибка при обработке сообщения в чате {}", chatId, e);
+            response = "Что-то пошло не так, попробуй позже";
+        }
         SendMessage message = SendMessage.builder()
                 .chatId(chatId)
                 .text(response)

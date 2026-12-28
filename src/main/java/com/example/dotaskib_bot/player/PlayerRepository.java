@@ -6,4 +6,5 @@ import java.util.Optional;
 
 public interface PlayerRepository extends JpaRepository<Player, Long> {
     Optional<Player> findBySteamAccountId(Long steamAccountId);
+    Optional<Player> findByTelegramUserId(Long telegramUserId);
 }
