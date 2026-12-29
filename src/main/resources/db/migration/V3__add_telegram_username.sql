@@ -1,0 +1,1 @@
+alter table players add column telegram_username varchar(64);

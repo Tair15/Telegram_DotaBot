@@ -18,6 +18,7 @@ public class Player {
     private Long telegramUserId;
     private Long steamAccountId;
     private String nickname;
+    private String telegramUsername;
     @CreationTimestamp
     private OffsetDateTime createdAt;
 

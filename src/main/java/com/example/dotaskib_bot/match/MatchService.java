@@ -21,13 +21,25 @@ public class MatchService {
     // 0 — обычный матч, 7 — рейтинг. Ивенты и прочие режимы пропускаем
     private static final Set<Integer> ALLOWED_LOBBY_TYPES = Set.of(0, 7);
 
+    // с запасом, чтобы покрыть любой календарный месяц
+    private static final int HISTORY_DAYS = 32;
+
     private final OpenDotaClient openDotaClient;
     private final MatchRepository matchRepository;
     private final MatchPlayerRepository matchPlayerRepository;
 
     @Transactional
     public List<MatchPlayer> syncMatches(Player player) {
-        List<OpenDotaRecentMatch> matches = openDotaClient.findRecentMatches(player.getSteamAccountId());
+        return save(player, openDotaClient.findRecentMatches(player.getSteamAccountId()));
+    }
+
+    /** Догружает последний месяц целиком. */
+    @Transactional
+    public List<MatchPlayer> syncHistory(Player player) {
+        return save(player, openDotaClient.findMatches(player.getSteamAccountId(), HISTORY_DAYS));
+    }
+
+    private List<MatchPlayer> save(Player player, List<OpenDotaRecentMatch> matches) {
         List<MatchPlayer> newMatchPlayers = new ArrayList<>();
 
         for (OpenDotaRecentMatch m : matches) {
@@ -70,13 +82,18 @@ public class MatchService {
         mp.setKills(m.kills());
         mp.setDeaths(m.deaths());
         mp.setAssists(m.assists());
-        mp.setGpm(m.gpm());
-        mp.setXpm(m.xpm());
+        mp.setGpm(orZero(m.gpm()));
+        mp.setXpm(orZero(m.xpm()));
         mp.setLane(m.lane());
-        mp.setTowerDamage(m.towerDamage());
-        mp.setHeroDamage(m.heroDamage());
+        mp.setTowerDamage(orZero(m.towerDamage()));
+        mp.setHeroDamage(orZero(m.heroDamage()));
         mp.setPartySize(m.partySize());
-        mp.setLastHits(m.lastHits());
+        mp.setLastHits(orZero(m.lastHits()));
         return mp;
+    }
+
+    // OpenDota знает эти поля не для всех матчей
+    private static int orZero(Integer value) {
+        return value == null ? 0 : value;
     }
 }

@@ -12,3 +12,4 @@ spring:
 
 bot:
   token: ${TG_BOT_TOKEN}
+  username: DotaSkib_bot
