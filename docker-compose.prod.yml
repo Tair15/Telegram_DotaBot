@@ -1,0 +1,39 @@
+# Сервер: docker compose -f docker-compose.prod.yml up -d --build
+name: dotabot
+
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dotabot
+      POSTGRES_USER: dotabot
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?нужен в .env}
+    # порт наружу не открываем: база нужна только боту
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U dotabot -d dotabot"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  bot:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/dotabot
+      DB_PASSWORD: ${DB_PASSWORD:?нужен в .env}
+      TG_BOT_TOKEN: ${TG_BOT_TOKEN:?нужен в .env}
+    mem_limit: 768m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  pgdata:

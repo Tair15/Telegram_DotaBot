@@ -76,19 +76,13 @@ public class NotificationService {
                 if (!MatchResults.isWin(mp, match)) {
                     addLine(lossesByChat, playerId, lossText(name, mp, streak));
                 } else {
-                    if (isStomp(mp.getKills(), mp.getDeaths(), mp.getAssists())) {
-                        addLine(winsByChat, playerId, "💪 %s разнёс: %d/%d/%d на %s".formatted(
-                                name, mp.getKills(), mp.getDeaths(), mp.getAssists(), heroService.name(mp.getHeroId())));
-                    }
-                    if (isWinStreakMilestone(streak)) {
-                        addLine(winsByChat, playerId, "🔥 %s: побед подряд — %d, не трогайте его".formatted(name, streak));
-                    }
+                    addLine(winsByChat, playerId, winText(name, mp, streak));
                 }
             }
 
             // одно сообщение на матч в каждый чат
             lossesByChat.forEach((chatId, lines) -> send(chatId, "LOSE\n" + String.join("\n", lines)));
-            winsByChat.forEach((chatId, lines) -> send(chatId, String.join("\n", lines)));
+            winsByChat.forEach((chatId, lines) -> send(chatId, "WIN\n" + String.join("\n", lines)));
         }
     }
 
@@ -108,11 +102,23 @@ public class NotificationService {
         return text;
     }
 
+    private String winText(String name, MatchPlayer mp, int streak) {
+        String format = isStomp(mp.getKills(), mp.getDeaths(), mp.getAssists())
+                ? "💪 %s разнёс: %d/%d/%d на %s"
+                : "%s — %d/%d/%d на %s";
+        String text = format.formatted(
+                name, mp.getKills(), mp.getDeaths(), mp.getAssists(), heroService.name(mp.getHeroId()));
+        if (isWinStreakMilestone(streak)) {
+            text += "\n🔥 Побед подряд: %d, не трогайте его".formatted(streak);
+        }
+        return text;
+    }
+
     static boolean isStomp(int kills, int deaths, int assists) {
         return kills >= 20 || (kills + assists) / (double) Math.max(deaths, 1) >= 10;
     }
 
-    // 3, 5, 10, 15... — чтобы не писать после каждой победы
+    // 3, 5, 10, 15... — чтобы не хвалить за серию после каждой победы
     static boolean isWinStreakMilestone(int streak) {
         return streak == MIN_STREAK || (streak > 0 && streak % 5 == 0);
     }
