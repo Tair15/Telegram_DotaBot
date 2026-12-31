@@ -24,22 +24,24 @@ class MatchPollingScheduleTest {
     @Test
     void weekdaysEveryTwoHoursUntilSix() {
         // 2026-12-29 — вторник
-        assertNext("2026-12-29T02:45", "2026-12-29T03:00");
+        assertNext("2026-12-29T02:56", "2026-12-29T03:00");
         assertNext("2026-12-29T03:00", "2026-12-29T05:00");
         assertNext("2026-12-29T15:00", "2026-12-29T17:00");
         assertNext("2026-12-29T17:00", "2026-12-29T18:00");
     }
 
     @Test
-    void weekdayEveningsEveryFifteenMinutes() {
-        assertNext("2026-12-29T18:00", "2026-12-29T18:15");
-        assertNext("2026-12-29T23:45", "2026-12-30T00:00");
+    void weekdayEveningsEverySevenMinutes() {
+        assertNext("2026-12-29T18:00", "2026-12-29T18:07");
+        assertNext("2026-12-29T23:56", "2026-12-30T00:00");
     }
 
     @Test
-    void weekendsEveryFifteenMinutesAllDay() {
-        assertNext("2027-01-02T10:00", "2027-01-02T10:15");
-        assertNext("2027-01-03T23:45", "2027-01-04T00:00");
+    void weekendsEverySevenMinutesExceptMorning() {
+        assertNext("2027-01-02T12:00", "2027-01-02T12:07");
+        assertNext("2027-01-02T04:56", "2027-01-02T12:00");
+        assertNext("2027-01-03T04:56", "2027-01-03T12:00");
+        assertNext("2027-01-03T23:56", "2027-01-04T00:00");
         assertNext("2027-01-04T03:00", "2027-01-04T05:00");
     }
 }

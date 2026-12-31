@@ -8,7 +8,7 @@ import java.util.concurrent.ThreadLocalRandom;
 final class Taunts {
 
     static final List<String> FEED = List.of(
-            "ублюдище",
+            "ублюдок",
             "фидер",
             "далбаебина");
     static final List<String> CARRIED = List.of(
@@ -21,7 +21,9 @@ final class Taunts {
     static final List<String> COMMON = List.of(
             "бывает",
             "следующая точно вин",
-            "надо некст");
+            "надо некст",
+            "ахахаххахаха"
+            );
 
     private Taunts() {}
 

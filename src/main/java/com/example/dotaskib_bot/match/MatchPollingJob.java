@@ -26,10 +26,10 @@ public class MatchPollingJob {
     static final String ZONE = "Asia/Almaty";
     // будни, 03:00–18:00: раз в 2 часа (3, 5, ..., 17)
     static final String WEEKDAY_DAY = "0 0 3-17/2 * * MON-FRI";
-    // будни, 18:00–03:00: каждые 15 минут
-    static final String WEEKDAY_EVENING = "0 0/15 0-2,18-23 * * MON-FRI";
-    // выходные: каждые 15 минут круглосуточно
-    static final String WEEKEND = "0 0/15 * * * SAT,SUN";
+    // будни, 18:00–03:00: каждые 7 минут (:00, :07 ... :56)
+    static final String WEEKDAY_EVENING = "0 0/7 0-2,18-23 * * MON-FRI";
+    // выходные: каждые 7 минут (:00, :07 ... :56), с 05:00 до 12:00 не опрашиваем
+    static final String WEEKEND = "0 0/7 0-4,12-23 * * SAT,SUN";
 
     // один раз при старте: догоняем всё, что пропустили, пока бот был выключен
     @Scheduled(initialDelay = 5_000)

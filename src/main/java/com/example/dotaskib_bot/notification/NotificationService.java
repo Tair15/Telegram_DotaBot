@@ -28,8 +28,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Slf4j
 public class NotificationService {
-    // считается от начала матча: 2 часа между опросами + длинная игра + задержка OpenDota
-    private static final Duration MAX_MATCH_AGE = Duration.ofHours(4);
+    // считается от начала матча: покрывает простой бота и паузы в опросе,
+    // но не даёт завалить чат, если разом загрузилась старая история
+    private static final Duration MAX_MATCH_AGE = Duration.ofHours(24);
 
     private static final int MIN_STREAK = 3;
 
